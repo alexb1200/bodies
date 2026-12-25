@@ -56,25 +56,38 @@ K*A' -> Y<<<
 
 A star has arms, an arm has small stars, and they have arms. The page's own help has the whole list of signs.
 
+## Where a body grows
+
+A letter with no rule stays as it is. If only the tip has a rule, only the tip grows. To make a limb longer along its whole length, give it a zone that doubles while half of it settles:
+
+```
+U -> U V
+V -> k U
+```
+
+The limb is 1, 2, 4, 7, 12 letters long. `k` has settled and carries the hairs and cups. A trunk does it with `G -> M G N`, which lays segments in its middle. The creatures at the top of the list and most random ones grow this way.
+
 ## Random
 
 `random` writes a new set of rules. `kind` picks the part of the space to draw from: creature, plant, coral, star, coils, bodies in bodies, or flat rules. The other menu says how much detail. Each one is grown in full in a worker first, and only bodies whose skin does not pass through itself are shown.
 
 ## Soft bodies
 
-`soft body` fills the skin with cubes. Every corner is a mass, every edge and face diagonal is a spring, and every one of those springs is a muscle, about 1,800 of them. The skin hangs in the cubes, so a body of 7,000 squares costs the physics no more than one of 900. Drag the body or the ball with the mouse.
+`soft body` fills the skin with cubes. Every corner is a mass, every edge and face diagonal is a spring, and every one of those springs is a muscle, about 1,200 to 1,600 of them. The skin hangs in the cubes, so a body of 7,000 squares costs the physics no more than one of 900. Drag the body or the ball with the mouse.
 
-`learn` trains a small network in the page. It sees which way and how far the ball and the goal are from 32 places on the body, and it sets every muscle 83 times a second. The physics is run forward for 1.5 seconds and then backward, which gives the exact slope of what is wanted for every weight. It can learn to chase the ball, put it in the goal, turn round or jump.
+`learn` trains a small network in the page. It sees which way and how far the ball and the goal are from 32 places on the body, and it sets every muscle 83 times a second. The physics is run forward for 1.5 seconds and then backward, which gives the exact slope of what is wanted for every weight. It can learn to chase the ball, put it in the goal, turn round or jump, alone or two together with one shared network.
 
-The water bear knows nothing at the start. After one minute on six cores it reaches 20 of 20 balls placed anywhere, and in 30 seconds it catches 23 one after the other.
+It runs 128 worlds at once on the graphics card with WebGPU, for 200 steps. That takes some minutes. Without WebGPU it learns on the processor with 24 worlds, which is enough to chase but much slower.
 
-The method is from "Analytic policy gradients for contact-rich loco-manipulation in soft robots" (under review, ICLR 2027). What differs: the ball does not spin, the springs damp themselves, springs across two cubes keep knobs from turning inside out, 24 windows go into a step instead of 256, and the slope of each window is capped.
+The water bear, two runs from nothing, each tested on 50 new places for 30 seconds: 50 of 50 goals in both. It touches the ball after 2.9 and 2.7 seconds and scores after 9.8 and 9.0. The first run was tested before a goal had to be a crossing of the line inside the goal, the second after. Other bodies and two together have not been tested this way yet.
+
+The method is from "Analytic policy gradients for contact-rich loco-manipulation in soft robots" (under review, ICLR 2027), with its sizes, costs and training scheme. Its quadruped scores 97% with 128 worlds and 200 steps. What differs: the bodies are grown, the springs damp themselves, springs across two cubes help knobs that were pushed in to come out again, and the stiffness and damping are my own choice, because the paper does not give them.
 
 ## What is off
 
 - Some bodies cut through themselves for a moment while they grow, and come apart again after.
 - A soft body does not feel itself, so its limbs can pass through each other.
-- Goals are weak. The water bear scored in 6 of 20 after five minutes that began from a network that could already chase. The paper gets 84% on a GPU with about twice as many windows.
+- A cube can turn inside out for a moment under hard use. 1 was seen in 50 test games.
 - A network belongs to one body. It is lost when the body is grown again.
 
 ## Files
@@ -84,9 +97,11 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | `one.js` | one step: replace every object by its rule, merge what is the same on the same ports |
 | `body.js` | turns lines, products and named bodies into plain rules for that step |
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
-| `body_presets.js` | 63 bodies |
+| `body_presets.js` | 66 bodies |
 | `body_random.js`, `body_stock.js` | random rules by kind, and the worker that grows them |
-| `body_soft.js`, `body_learn.js` | the soft body, its physics forward and backward, the network, and the worker that learns |
+| `body_soft.js` | the soft body, its physics forward and backward, and the network, in plain numbers |
+| `body_gpu.js` | the same on the graphics card, many worlds at once |
+| `body_learn.js` | the worker that learns when there is no graphics card |
 
 ## Checks
 
@@ -95,7 +110,9 @@ They need Node and nothing else.
 ```
 node checks/one_cases.js
 node checks/body_cases.js 0/8     # up to 7/8, the parts can run at the same time
-node checks/soft_cases.js 1/2     # and 2/2
+node checks/soft_cases.js 1/3     # up to 3/3
 ```
+
+`checks/gpu_check.html`, opened from the server, compares the graphics card with the plain numbers.
 
 MIT license.
