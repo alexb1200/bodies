@@ -79,10 +79,36 @@ M[F]*B -> F                    so every limb leans more than the one before
 
 `twice[twice, twice, fern, L]` is sixteen deep. "string of animals", "basket star", "taking turns" and the random kind "operations" are made this way.
 
+## Words and sentences
+
+```
+head row[leg, foot] tail*@(A*B)      a sentence: words in a row
+head = H                             a word: letters, with rules of its own under it
+tail = T
+row[E, F] -> seg[E] row[F, E]        a rule for a word. it becomes words
+seg[F] = M J
+M*B -> F
+leg = L*@(A*B)
+foot = L L*@(A*B)
+```
+
+Each step lays one more segment, and the segments take turns between legs and feet. 14, 22, 38, 62, 78, 102 squares. A square does what its word says, or else what the body round it says. `seg*B -> leg` speaks of every square of a word.
+
+A glue can be given like a body: `+`, `-`, `@` (stay glued), `P*@` (a tube between) or `0` (let go). `~g` is the opposite of g.
+
+```
+wind[g] = P g K P          wind[+] and wind[-] wind opposite ways
+A | B -> g                 a seam that does what it was given
+k*A & k*A -> g             squares that touch are glued with g
+H*A && Q*A -> I I*@        glued by name, wherever they are
+```
+
+The first eight bodies in the list and the random kind "sentences" are made this way. A rule by itself cannot be given yet, and a word does not know which word is next to it.
+
 ## Random
 
 
-`random` writes a new set of rules. `kind` picks the part of the space to draw from: creature, plant, coral, star, coils, operations, bodies in bodies, or flat rules. The other menu says how much detail. Each one is grown in full in a worker first, and only bodies whose skin does not pass through itself are shown.
+`random` writes a new set of rules. `kind` picks the part of the space to draw from: creature, plant, coral, star, coils, operations, sentences, bodies in bodies, or flat rules. The other menu says how much detail. Each one is grown in full in a worker first, and only bodies whose skin does not pass through itself are shown.
 
 ## Soft bodies
 
@@ -110,7 +136,7 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | `one.js` | one step: replace every object by its rule, merge what is the same on the same ports |
 | `body.js` | turns lines, products and named bodies into plain rules for that step |
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
-| `body_presets.js` | 75 bodies |
+| `body_presets.js` | 83 bodies |
 | `body_random.js`, `body_stock.js` | random rules by kind, and the worker that grows them |
 | `body_soft.js` | the soft body, its physics forward and backward, and the network, in plain numbers |
 | `body_gpu.js` | the same on the graphics card, many worlds at once |

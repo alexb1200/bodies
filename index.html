@@ -10,7 +10,7 @@ textarea{width:100%;height:150px;border:1px solid var(--faint);padding:7px;margi
 </style></head><body><canvas id="c"></canvas>
 <div id="side"><div id="box"><div id="list"></div></div><textarea id="src" spellcheck="false" aria-label="rules"></textarea>
 <div id="bar"><button id="step">grow one more</button><button id="again">start again</button><button id="wire">show squares</button></div>
-<div class="bar"><button id="rand">random</button><select id="kind" aria-label="kind of random body"><option value="any">of any kind</option><option value="series">operations</option><option value="creature">creature</option><option value="plant">plant</option><option value="coral">coral</option><option value="star">star</option><option value="coils">coils</option><option value="bodies">bodies in bodies</option><option value="rules">flat rules</option></select><select id="fine" aria-label="how much detail"><option value="2400">some detail</option><option value="6000">much detail</option></select></div>
+<div class="bar"><button id="rand">random</button><select id="kind" aria-label="kind of random body"><option value="any">of any kind</option><option value="sentence">sentences</option><option value="series">operations</option><option value="creature">creature</option><option value="plant">plant</option><option value="coral">coral</option><option value="star">star</option><option value="coils">coils</option><option value="bodies">bodies in bodies</option><option value="rules">flat rules</option></select><select id="fine" aria-label="how much detail"><option value="2400">some detail</option><option value="6000">much detail</option></select></div>
 <div class="bar"><button id="soft">soft body</button><span class="bar" id="softbar" style="margin:0" hidden><select id="goal" aria-label="what to learn"><option value="chase">chase the ball</option><option value="score">put it in the goal</option><option value="spin">turn round</option><option value="jump">jump</option></select><select id="many" aria-label="how many bodies"><option value="1">alone</option><option value="2">two together</option></select><button id="learn">learn</button><button id="still">let go</button></span></div><div id="how"></div><div id="say"></div><div id="er"></div><div id="st"></div>
 <details><summary>how to write rules</summary><pre>P*@(A*B)     start: the line P times the edge of
              the square A*B, shut at both ends
@@ -52,6 +52,15 @@ G[F] -> M[F] G[F^<]   M[F]*B -> F
              changed one: every limb leans more
 K*A' -> P*@  only on one side of the body, K'*A' only
              on the other
+thorax = M J M       a word: a piece of trunk. rules under it are its
+             own, and A and B are those of the body it is in
+head thorax tail*@(A*B)
+             a sentence, words in a row
+row -> ring row      a word becomes a sentence at every step
+ring*B -> leg        all squares of a word
+k*A && j*A -> P*@    glued by name, however far apart
+row[g]  -> row[@]     a glue can be given and handed on: + - @
+             P*@ or 0 for open. ~g is the opposite
 k*A & k*A -> @
              two of these that touch both go and
              their edges are glued. P*@ puts a tube
@@ -68,7 +77,7 @@ learn        a network sees where the ball and the goal
              some bodies come with what they learned before
 two together both are moved by the same network, and
              each sees the other</pre></details></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="one.js?v=32"></script><script src="body.js?v=32"></script><script src="body_presets.js?v=32"></script><script src="body_grow.js?v=32"></script><script src="body_random.js?v=32"></script><script src="body_soft.js?v=32"></script><script src="body_gpu.js?v=32"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="one.js?v=37"></script><script src="body.js?v=37"></script><script src="body_presets.js?v=37"></script><script src="body_grow.js?v=37"></script><script src="body_random.js?v=37"></script><script src="body_soft.js?v=37"></script><script src="body_gpu.js?v=37"></script>
 <script>
 'use strict';
 const $ = i => document.getElementById(i), R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setClearColor(0xefe9dc); const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 4000), pivot = new THREE.Group(); scene.add(pivot); const body = new THREE.Group(); pivot.add(body);
@@ -92,7 +101,7 @@ function start() { harden(); $('er').textContent = ''; try { B = new Grow.Skin($
 function pick(i) { const [, note, src, g] = Body.PRESETS[i]; [...$('list').children].forEach((b, k) => b.classList.toggle('on', k === i)); $('src').value = src; $('say').textContent = note; want = null; goal = g; skin = SKINS[i % SKINS.length]; start(); }
 // random programs are grown in full beside the page first, and only those that do not pass through themselves are kept ready
 const KEEP = 3, seedling = () => Math.floor(Math.random() * 1e9), key = () => $('kind').value + ' ' + $('fine').value; let stock = [], want = false;
-const workers = [0, 1, 2].map(k => { const w = new Worker('body_stock.js?v=32'), ask = () => { w.idle = !!S || (!want && stock.filter(x => x.key === key()).length >= KEEP); if (!w.idle) w.postMessage({ kind: $('kind').value, most: +$('fine').value, key: key(), seed: seedling() }); }; w.onmessage = ({ data }) => { stock.push(data); if (want && data.key === key()) { want = false; wild(); } ask(); }; w.onerror = e => { $('er').textContent = e.message; }; w.ask = ask; w.idle = false; setTimeout(ask, 300 + k * 200); return w; }), wake = () => { for (const w of workers) if (w.idle) w.ask(); };
+const workers = [0, 1, 2].map(k => { const w = new Worker('body_stock.js?v=37'), ask = () => { w.idle = !!S || (!want && stock.filter(x => x.key === key()).length >= KEEP); if (!w.idle) w.postMessage({ kind: $('kind').value, most: +$('fine').value, key: key(), seed: seedling() }); }; w.onmessage = ({ data }) => { stock.push(data); if (want && data.key === key()) { want = false; wild(); } ask(); }; w.onerror = e => { $('er').textContent = e.message; }; w.ask = ask; w.idle = false; setTimeout(ask, 300 + k * 200); return w; }), wake = () => { for (const w of workers) if (w.idle) w.ask(); };
 $('kind').onchange = $('fine').onchange = () => { stock = stock.filter(x => x.key === key()); wake(); };
 function wild() { const at = stock.findIndex(x => x.key === key()), c = at < 0 ? null : stock.splice(at, 1)[0].c; $('er').textContent = ''; if (!c) { want = true; harden(); wake(); $('say').textContent = 'growing one that fits, a few seconds'; return; } want = false; [...$('list').children].forEach(b => b.classList.remove('on')); $('src').value = c.text; $('say').textContent = 'random, ' + $('kind').selectedOptions[0].textContent; goal = c.steps; skin = SKINS[seedling() % SKINS.length]; start(); wake(); }
 // ---- the grown body as a soft robot in a world with a floor, a ball and a goal. see body_soft.js
@@ -122,7 +131,7 @@ async function learn() { if (card || learners.length) { stopLearning(); return; 
   try { for (let k = 0; k < all; k++) { const y = await g.step(SoftBody.pace(k, all)); if (me !== turnOf) return; m.T = S.T = g.T; m.k++; report(m, y, m.k <= all ? all : 0); } stopLearning(); told = `learned in ${m.k} steps. learn again goes on from here`; reached = tries = 0; } catch (e) { if (me === turnOf) { stopLearning(); $('er').textContent = 'the graphics card stopped: ' + e.message; } } }
 // without a card: a few worlds on each processor. all windows of a step use the same network, their slopes are added up
 function plain(m, want) { m.adam = m.adam || new SoftBody.Adam(m.T); const many = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 2)), count = Math.ceil(PLAIN / many); let left = 0, sum = null, slope = null; const send = () => { left = many; slope = null; sum = { cost: 0, count: 0, hits: 0, goals: 0 }; for (const w of learners) w.postMessage({ T: m.T }); };
-  for (let k = 0; k < many; k++) { const w = new Worker('body_learn.js?v=32'); w.postMessage({ D: S.D, count, want, M: S.M }); w.onerror = e => { $('er').textContent = e.message; }; w.onmessage = ({ data }) => { if (!learners.includes(w)) return; if (!slope) slope = data.G; else for (let i = 0; i < slope.length; i++) slope[i] += data.G[i]; for (const q in sum) sum[q] += data.o[q]; if (--left) return; m.adam.step(slope, SLOW); m.k++; report(m, sum); send(); }; learners.push(w); } send(); }
+  for (let k = 0; k < many; k++) { const w = new Worker('body_learn.js?v=37'); w.postMessage({ D: S.D, count, want, M: S.M }); w.onerror = e => { $('er').textContent = e.message; }; w.onmessage = ({ data }) => { if (!learners.includes(w)) return; if (!slope) slope = data.G; else for (let i = 0; i < slope.length; i++) slope[i] += data.G[i]; for (const q in sum) sum[q] += data.o[q]; if (--left) return; m.adam.step(slope, SLOW); m.k++; report(m, sum); send(); }; learners.push(w); } send(); }
 function change(anew) { const on = card || learners.length; stopLearning(); if (anew) enter(S.D, S.grown); reached = tries = 0; const m = brains.get(which()); S.T = m ? m.T : null; if (!m) told = plainWord(); if (on) learn(); else recall(); }
 $('soft').onclick = () => { if (S) { B.X = S.grown; harden(); t = 0; spin = true; } else soften(); }; $('learn').onclick = learn; $('still').onclick = () => { stopLearning(); S.T = null; told = 'let go. the network is kept, learn goes on from it'; }; $('goal').onchange = () => change(false); $('many').onchange = () => change(true);
 function live() { const now = performance.now(), D = S.D, b = S.b; let k = 0; S.owed = Math.min(24, (S.owed || 0) + (now - (S.was || now)) / 1000 / SoftBody.DT); S.was = now; while (S.owed >= 1 && k++ < 24) { if (S.pull) { const p = S.pull; b[0] = p[0]; b[1] = Math.max(SoftBody.BALL.r, b[1]); b[2] = p[1]; b[3] = b[5] = 0; } S.step(); if (S.scored()) S.in = true; S.owed--; if (performance.now() - now > 13) { S.owed = 0; break; } } if (!isFinite(S.x[0])) { S.at = null; toss(); told = 'it flew apart and starts again'; } drape(); S.mids = S.skins.map((_, g) => SoftBody.middle(D, S.x, g));
