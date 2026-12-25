@@ -103,12 +103,22 @@ k*A & k*A -> g             squares that touch are glued with g
 H*A && Q*A -> I I*@        glued by name, wherever they are
 ```
 
-The first eight bodies in the list and the random kind "sentences" are made this way. A rule by itself cannot be given yet, and a word does not know which word is next to it.
+"bridge with riders" to "anemone city" and the random kind "sentences" are made this way. A rule by itself cannot be given yet, and a word does not know which word is next to it.
+
+## Skin and colour
+
+```
+?*A' -> scale        ? is any letter that has stopped growing. holds for the body and all that grows on it
+?*? -> ?*?           leaves this body alone, for an eye
+! 5                  a colour from 0 to 7 for the body this stands under. K ! 2 is for one letter
+```
+
+The first six in the list, lobster to fish, and the random kind "organisms" use these. Of 24 random ones grown in full, 20 did not cut through themselves. The page leaves the others out.
 
 ## Random
 
 
-`random` writes a new set of rules. `kind` picks the part of the space to draw from: creature, plant, coral, star, coils, operations, sentences, bodies in bodies, or flat rules. The other menu says how much detail. Each one is grown in full in a worker first, and only bodies whose skin does not pass through itself are shown.
+`random` writes a new set of rules. `kind` picks the part of the space to draw from: creature, plant, coral, star, coils, operations, organisms, sentences, bodies in bodies, or flat rules. The other menu says how much detail. Each one is grown in full in a worker first, and only bodies whose skin does not pass through itself are shown.
 
 ## Soft bodies
 
@@ -136,7 +146,7 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | `one.js` | one step: replace every object by its rule, merge what is the same on the same ports |
 | `body.js` | turns lines, products and named bodies into plain rules for that step |
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
-| `body_presets.js` | 83 bodies |
+| `body_presets.js` | 89 bodies |
 | `body_random.js`, `body_stock.js` | random rules by kind, and the worker that grows them |
 | `body_soft.js` | the soft body, its physics forward and backward, and the network, in plain numbers |
 | `body_gpu.js` | the same on the graphics card, many worlds at once |
