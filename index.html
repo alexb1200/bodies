@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bodies</title>
+<style>
+:root{--bg:#efe9dc;--ink:#17150f;--dim:#756d5d;--faint:#d8d0be;--hot:#9a3218}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:12px/1.5 ui-monospace,Consolas,monospace;overflow:hidden}
+canvas{position:fixed;inset:0;display:block;touch-action:none}button,textarea{font:inherit;color:inherit;background:none;border:0;padding:0}button{cursor:pointer;color:var(--hot);text-align:left}button:focus-visible,textarea:focus-visible{outline:1px solid var(--hot);outline-offset:2px}
+#side{position:fixed;left:0;top:0;bottom:0;width:300px;padding:14px;overflow:auto}#list{columns:2;column-gap:12px}#list button{display:block;break-inside:avoid;padding:1px 0;color:var(--ink)}#list button.on{color:var(--hot);font-weight:600}
+textarea{width:100%;height:150px;border:1px solid var(--faint);padding:7px;margin:12px 0 6px;resize:vertical;white-space:pre;overflow:auto;font-size:13px}select{font:inherit;color:var(--hot);background:none;border:0;border-bottom:1px solid var(--faint);padding:0}.bar{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}[hidden]{display:none!important}#bar{display:flex;gap:14px;flex-wrap:wrap}#say{margin:10px 0 4px}#st{color:var(--dim)}#er{color:#c2261b}details{color:var(--dim);margin-top:12px}pre{margin:4px 0;white-space:pre-wrap;font:inherit}
+@media(max-width:760px){#side{width:auto;right:0;bottom:auto;max-height:45%}}
+</style></head><body><canvas id="c"></canvas>
+<div id="side"><div id="list"></div><textarea id="src" spellcheck="false" aria-label="rules"></textarea>
+<div id="bar"><button id="step">grow one more</button><button id="again">start again</button><button id="wire">show squares</button></div>
+<div class="bar"><button id="rand">random</button><select id="kind" aria-label="kind of random body"><option value="any">of any kind</option><option value="creature">creature</option><option value="plant">plant</option><option value="coral">coral</option><option value="star">star</option><option value="coils">coils</option><option value="bodies">bodies in bodies</option><option value="rules">flat rules</option></select><select id="fine" aria-label="how much detail"><option value="2400">some detail</option><option value="6000">much detail</option></select></div>
+<div class="bar"><button id="soft">soft body</button><span class="bar" id="softbar" style="margin:0" hidden><select id="goal" aria-label="what to learn"><option value="walk">go far</option><option value="jump">jump</option><option value="spin">turn round</option></select><button id="learn">learn</button><button id="still">let go</button></span></div><div id="how"></div><div id="say"></div><div id="er"></div><div id="st"></div>
+<details><summary>how to write rules</summary><pre>P*@(A*B)     start: the line P times the edge of
+             the square A*B, shut at both ends
+(P)*(Q)      start: closed both ways
+P -> P K P   what a line becomes. K' is K turned
+P -> P + P   what comes after a + is glued on
+             one part further round. - is back.
+             sides that then differ in number let go
+X | X'       X laid on its turned self
+b | b' -> K  what grows where the two differ
+A | B ->     a seam between A and B lets go
+K*A -> P*@   the square K*A is pushed out on P
+             times its own edge: a limb
+K*A ->       the square K*A goes: a hole
+P<  P>       one size smaller or larger, and so is all
+             that grows out past it
+K*A -> P^*@  the limb leans over along K. P_ the other way
+fern = P*@(A*B)
+             a body with a name. the lines under it
+             are its own, and so are its letters
+K*A -> fern  a fern grows on the edge of this square
+K*A -> L L^ fern   a word of letters and bodies:
+             a stalk with a fern on its end
+K*A -> fern coil   and a coil on the fern's own end
+fern[Y] = .. Y is what it is given: a body, a line,
+             or a word of both, as in fern[L^ coil]
+             in it, K*A -> Y  puts that there
+tree[Y L]    what is handed on can grow on the way
+knot = fern[knot]    a body given itself. the first
+             line says which body is grown
+fern'  fern^<        mirrored. leaning and smaller
+D[Y] -> Y b Y'       a line that is given a line
+K*A' -> P*@  only on one side of the body, K'*A' only
+             on the other
+k*A & k*A -> @
+             two of these that touch both go and
+             their edges are glued. P*@ puts a tube
+             between them, nothing leaves two holes.
+             squares that may join pull at each other
+
+Every other square U*V becomes what U becomes
+times what V becomes.</pre><pre>soft body    the skin as springs, filled, on a floor.
+             pull it with the mouse
+learn        every named body is a muscle group. a
+             search looks for when and how far each
+             one bends. the best try so far is shown</pre></details></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="one.js?v=22"></script><script src="body.js?v=22"></script><script src="body_presets.js?v=22"></script><script src="body_grow.js?v=22"></script><script src="body_random.js?v=22"></script><script src="body_soft.js?v=22"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setClearColor(0xefe9dc); const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 4000), pivot = new THREE.Group(); scene.add(pivot); const body = new THREE.Group(); pivot.add(body);
+const MOST = 12000, REST = 210, SKINS = [[0xf6dcc0, 0xf0a57f, 0xcf6248, 0x8c4350, 0x4a3b52], [0xf3e6c4, 0xc9cf9a, 0x7fa58a, 0x3f6f73, 0x2b3f55], [0xf7e3d8, 0xe7b4b8, 0xb9799c, 0x6f5487, 0x37385f], [0xfaeccb, 0xf0c56a, 0xd48a3c, 0x8f5434, 0x46342f], [0xe9ece4, 0xb4cbd1, 0x6d9bb0, 0x3f6388, 0x2f3657]], TINT = [0xe9c9ad, 0xb8543a, 0xd98f6c, 0x7f9c94, 0xe6b95f, 0x4f6d7a, 0xc77f8b, 0x8f9f5c];
+const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'attribute vec3 color;attribute float pit;varying vec3 n,c,e;varying float p;void main(){c=color;p=pit;n=normalMatrix*normal;vec4 q=modelViewMatrix*vec4(position,1.);e=-q.xyz;gl_Position=projectionMatrix*q;}',
+  fragmentShader: 'varying vec3 n,c,e;varying float p;void main(){vec3 N=normalize(n),E=normalize(e);float back=1.;if(!gl_FrontFacing){N=-N;back=.45;}float f=max(dot(N,E),0.),d=dot(N,normalize(vec3(-.45,.8,.55)))*.5+.5;vec3 warm=c*mix(vec3(.42,.3,.36),vec3(1.12,1.07,1.),smoothstep(.1,.95,d));warm+=vec3(.5,.18,.1)*pow(1.-f,2.)*c*.5;float s=pow(max(dot(N,normalize(normalize(vec3(-.45,.8,.55))+E)),0.),38.);warm*=clamp(1.-p*1.1,.35,1.12)*back;warm=mix(vec3(.11,.09,.08),warm,smoothstep(.06,.34,f));gl_FragColor=vec4(warm+s*.16,1.);}' });
+let S = null, skin = SKINS[0], axis = new THREE.Vector3(0, 0, 1), B = null, G = null, mesh = null, wire = null, n = 0, goal = 0, t = 0, size = 2, spin = true, yaw = -.55, tilt = .3, zoom = 1, showWire = false, hold = false;
+function build() { for (const o of [mesh, wire]) if (o) { body.remove(o); o.geometry.dispose(); }
+  const F = B.F; G = Grow.smooth(B.nv, F, F.length > 1500 ? 1 : 2); const g = new THREE.BufferGeometry(), I = []; for (const [a, b, c, d] of G.Q) I.push(a, b, c, a, c, d); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(I), 1)); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(G.n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(G.n * 3), 3)); g.setAttribute('pit', new THREE.BufferAttribute(new Float32Array(G.n), 1));
+  // colour is age: how many steps ago the sides of a square were first written. letters only shift it a little
+  const names = [...new Set(B.C.kinds.flatMap(k => k.split('*')))], shade = new Map(names.map((x, i) => [x, ((i * .618) % 1 - .5) * .13])), near = B.near; let old = new Float32Array(B.nv), hits = new Uint16Array(B.nv); for (const f of F) { const [u, v] = f.name.split('*'), a = f.sides.reduce((s, x) => s + (B.age.get(x) || 0), 0) / 4 / Math.max(1, n) + (shade.get(u) + shade.get(v)) / 2; for (const x of f.c) { old[x] += a; hits[x]++; } } old = old.map((x, i) => x / (hits[i] || 1)); for (let k = 0; k < 2; k++) old = old.map((x, i) => (x + near[i].reduce((s, u) => s + old[u], 0) / near[i].length) / 2);
+  const ramp = x => { const k = Math.max(0, Math.min(.999, x)) * (skin.length - 1), i = Math.floor(k); return new THREE.Color(skin[i]).lerp(new THREE.Color(skin[i + 1]), k - i); }, cs = new Float32Array(G.n * 3); for (let i = 0; i < G.n; i++) { let a = 0; for (let k = G.from[i]; k < G.from[i + 1]; k++) a += old[G.idx[k]] * G.wt[k]; const c = ramp(a); cs.set([c.r, c.g, c.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(cs, 3));
+  mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; body.add(mesh); const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.BufferAttribute(new Float32Array(B.sides.length * 6), 3)); wire = new THREE.LineSegments(w, new THREE.LineBasicMaterial({ color: 0x17150f })); wire.frustumCulled = false; wire.visible = showWire; mesh.visible = !showWire; body.add(wire);
+  const e = Body.euler(B.S), o = Body.faults(B.S).edge; $('st').textContent = `step ${n}, ${F.length} squares. corners - sides + squares = ${e}${o ? `, ${o} sides open` : ''}${B.joined ? `, joined ${B.joined} times` : ''}`; }
+function place() { const X = B.X, A = mesh.geometry.attributes, p = A.position.array, N = A.normal.array, pit = A.pit.array, { from, idx, wt, n: m } = G, Q = G.flat || (G.flat = Uint32Array.from(G.Q.flat())), mean = G.mean || (G.mean = new Float32Array(m * 3)), cnt = G.cnt || (G.cnt = (() => { const c = new Uint16Array(m); for (const v of Q) c[v]++; return c; })()); let k = 0; for (let i = 0; i < m; i++) { let x = 0, y = 0, z = 0; for (const e = from[i + 1]; k < e; k++) { const j = idx[k] * 3, w = wt[k]; x += X[j] * w; y += X[j + 1] * w; z += X[j + 2] * w; } p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; } N.fill(0); mean.fill(0);
+  for (let q = 0; q < Q.length; q += 4) { const a = Q[q] * 3, b = Q[q + 1] * 3, c = Q[q + 2] * 3, d = Q[q + 3] * 3; for (let t = 0; t < 3; t++) { mean[a + t] += p[b + t]; mean[b + t] += p[c + t]; mean[c + t] += p[d + t]; mean[d + t] += p[a + t]; } const ux = p[c] - p[a], uy = p[c + 1] - p[a + 1], uz = p[c + 2] - p[a + 2], vx = p[d] - p[b], vy = p[d + 1] - p[b + 1], vz = p[d + 2] - p[b + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; N[a] += x; N[a + 1] += y; N[a + 2] += z; N[b] += x; N[b + 1] += y; N[b + 2] += z; N[c] += x; N[c + 1] += y; N[c + 2] += z; N[d] += x; N[d + 1] += y; N[d + 2] += z; }
+  for (let i = 0; i < m; i++) { const j = i * 3, r = Math.sqrt(N[j] * N[j] + N[j + 1] * N[j + 1] + N[j + 2] * N[j + 2]) || 1, c = cnt[i] || 1; let s = 0; for (let t = 0; t < 3; t++) { N[j + t] /= r; s += (mean[j + t] / c - p[j + t]) * N[j + t]; } pit[i] = s / (Math.sqrt(r / c) || 1) * 3; } A.position.needsUpdate = A.normal.needsUpdate = A.pit.needsUpdate = true;
+  if (showWire) { const w = wire.geometry.attributes.position; B.sides.forEach((e, i) => { for (let d = 0; d < 3; d++) { w.array[i * 6 + d] = X[e.a * 3 + d]; w.array[i * 6 + 3 + d] = X[e.b * 3 + d]; } }); w.needsUpdate = true; } if (S) return; let far = 0; for (let i = 0; i < X.length; i += 3) far = Math.max(far, X[i] ** 2 + X[i + 1] ** 2 + X[i + 2] ** 2); size += (Math.sqrt(far) * 1.06 - size) * .12; }
+function grow() { if (S) return false; try { const k = B.count().objs.filter(Body.SQ).length; if (k > MOST) { goal = n; $('er').textContent = `the next step has ${k} squares, more than this page draws`; return false; } if (!k) { goal = n; $('er').textContent = 'nothing is left after the next step'; return false; } B.step(); n++; t = 0; build(); return true; } catch (e) { goal = n; $('er').textContent = e.message; return false; } }
+function start() { harden(); $('er').textContent = ''; try { B = new Grow.Skin($('src').value); } catch (e) { $('er').textContent = e.message; return; } n = 0; t = 0; size = 2; axis.set(0, 0, 1); build(); }
+function pick(i) { const [, note, src, g] = Body.PRESETS[i]; [...$('list').children].forEach((b, k) => b.classList.toggle('on', k === i)); $('src').value = src; $('say').textContent = note; want = null; goal = g; skin = SKINS[i % SKINS.length]; start(); }
+// random programs are grown in full beside the page first, and only those that do not pass through themselves are kept ready
+const KEEP = 3, seedling = () => Math.floor(Math.random() * 1e9), key = () => $('kind').value + ' ' + $('fine').value; let stock = [], want = false;
+const workers = [0, 1, 2].map(k => { const w = new Worker('body_stock.js?v=22'), ask = () => { w.idle = !!S || (!want && stock.filter(x => x.key === key()).length >= KEEP); if (!w.idle) w.postMessage({ kind: $('kind').value, most: +$('fine').value, key: key(), seed: seedling() }); }; w.onmessage = ({ data }) => { stock.push(data); if (want && data.key === key()) { want = false; wild(); } ask(); }; w.onerror = e => { $('er').textContent = e.message; }; w.ask = ask; w.idle = false; setTimeout(ask, 300 + k * 200); return w; }), wake = () => { for (const w of workers) if (w.idle) w.ask(); };
+$('kind').onchange = $('fine').onchange = () => { stock = stock.filter(x => x.key === key()); wake(); };
+function wild() { const at = stock.findIndex(x => x.key === key()), c = at < 0 ? null : stock.splice(at, 1)[0].c; $('er').textContent = ''; if (!c) { want = true; harden(); wake(); $('say').textContent = 'growing one that fits, a few seconds'; return; } want = false; [...$('list').children].forEach(b => b.classList.remove('on')); $('src').value = c.text; $('say').textContent = 'random, ' + $('kind').selectedOptions[0].textContent; goal = c.steps; skin = SKINS[seedling() % SKINS.length]; start(); wake(); }
+// ---- the grown body as a soft one. it can be pulled, it falls on a floor, and it can learn to move
+let floor = null, learners = [], search = null, best = null, ticks = 0; const eye = new THREE.Vector3();
+function harden() { stopLearning(); if (!S) return; S = null; best = null; floor.visible = false; $('softbar').hidden = true; $('soft').textContent = 'soft body'; $('how').textContent = ''; wake(); }
+function soften() { goal = n; for (let i = 0; i < 100 && B.crossings(); i++) B.relax(); const D = SoftBody.from(B); S = new SoftBody.Soft(D); S.grown = B.X; best = null; B.X = S.x; body.quaternion.identity(); if (!floor) { const g = new THREE.BufferGeometry(), p = [], R0 = 60; for (let i = -R0; i <= R0; i++) p.push(i, 0, -R0, i, 0, R0, -R0, 0, i, R0, 0, i); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); floor = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xcfc5b1 })); pivot.add(floor); } floor.visible = true; floor.scale.setScalar(D.long / 6); tilt = Math.max(.12, Math.min(.5, tilt)); spin = false; $('softbar').hidden = false; $('soft').textContent = 'back to growing'; $('how').textContent = 'pull it with the mouse. muscles: ' + D.kinds.join(', '); }
+function stopLearning() { for (const w of learners) w.terminate(); learners = []; search = null; $('learn').textContent = 'learn'; }
+function learn() { if (search) { stopLearning(); return; } search = new SoftBody.Search(S.D); best = null; $('learn').textContent = 'stop learning'; const g = $('goal').value, unit = { walk: 'body lengths in 4.5 seconds', jump: 'body lengths, counting clear air three times', spin: 'turns in 4.5 seconds' }[g], many = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 2)); for (let k = 0; k < many; k++) { const w = new Worker('body_learn.js?v=22'); w.postMessage({ D: S.D }); const ask = () => w.postMessage({ gait: search.ask(), goal: g }); w.onmessage = ({ data }) => { if (!search) return; if (search.tell(data.gait, data.y)) { best = data.gait; restart(); } $('how').textContent = `try ${search.tries}. best ${search.top.toFixed(2)} ${unit}`; ask(); }; w.onerror = e => { $('er').textContent = e.message; }; learners.push(w); ask(); } }
+function restart() { const { grown, D } = S; S = new SoftBody.Soft(D); S.grown = grown; S.gait = best; B.X = S.x; }
+$('soft').onclick = () => { if (S) { B.X = S.grown; harden(); t = 0; spin = true; } else soften(); }; $('learn').onclick = learn; $('still').onclick = () => { stopLearning(); best = null; S.gait = null; }; $('goal').onchange = () => { if (search) { stopLearning(); learn(); } };
+function lookAlong() { const m = S.middle(); for (let t = 0; t < 3; t++) S.at = S.at || m.slice(); for (let t = 0; t < 3; t++) S.at[t] += (m[t] - S.at[t]) * .08; body.position.set(-S.at[0], -S.at[1], -S.at[2]); const c = floor.scale.x; floor.position.set(-S.at[0] + Math.round(S.at[0] / c) * c, -S.at[1], -S.at[2] + Math.round(S.at[2] / c) * c); size += (S.D.long * .62 - size) * .1; }
+function nearest(e) { let v = -1, d = 900; const M = body.matrixWorld, q = new THREE.Vector3(); for (let i = 0; i < S.D.n; i++) { q.set(S.x[i * 3], S.x[i * 3 + 1], S.x[i * 3 + 2]).applyMatrix4(M).project(cam); const x = (q.x + 1) / 2 * innerWidth - e.clientX, y = (1 - q.y) / 2 * innerHeight - e.clientY, r = x * x + y * y + (q.z - .9) * 40; if (x * x + y * y < 600 && r < d) { d = r; v = i; eye.z = q.z; } } return v; }
+function pullTo(e) { const q = new THREE.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, eye.z).unproject(cam); body.worldToLocal(q); S.hold.to = [q.x, Math.max(0, q.y), q.z]; }
+$('rand').onclick = wild;
+Body.PRESETS.forEach(([name], i) => { const b = document.createElement('button'); b.textContent = name; b.onclick = () => pick(i); $('list').append(b); }); $('step').onclick = () => { if (grow()) goal = Math.max(goal, n); }; $('again').onclick = start; $('wire').onclick = () => { showWire = !showWire; wire.visible = showWire; mesh.visible = !showWire; $('wire').textContent = showWire ? 'show skin' : 'show squares'; }; let wait; $('src').oninput = () => { clearTimeout(wait); $('say').textContent = ''; wait = setTimeout(start, 600); };
+let drag = null; const C = $('c'); C.onpointerdown = e => { if (S) { const v = nearest(e); if (v >= 0) { S.hold = { v, to: [0, 0, 0] }; pullTo(e); C.setPointerCapture(e.pointerId); return; } } drag = [e.clientX, e.clientY]; spin = false; C.setPointerCapture(e.pointerId); }; C.onpointermove = e => { if (S && S.hold) { pullTo(e); return; } if (!drag) return; yaw += (e.clientX - drag[0]) * .008; tilt = Math.max(-1.5, Math.min(1.5, tilt + (e.clientY - drag[1]) * .008)); drag = [e.clientX, e.clientY]; }; C.onpointerup = C.onpointercancel = () => { drag = null; if (S) S.hold = null; }; C.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.1, Math.min(4, zoom * Math.exp(e.deltaY * .001))); }, { passive: false });
+function run(k) { for (let i = 0; i < k; i++) { const was = B.joined; B.relax(); if (B.joined !== was) build(); if (++t > REST && n < goal && !grow()) break; } }
+// the long way of the body is turned to lie across the page
+function lie() { const X = B.X, C = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < X.length; i += 3) { const x = X[i], y = X[i + 1], z = X[i + 2]; C[0] += x * x; C[1] += y * y; C[2] += z * z; C[3] += x * y; C[4] += y * z; C[5] += x * z; } const { x, y, z } = axis; axis.lerp(new THREE.Vector3(C[0] * x + C[3] * y + C[5] * z, C[3] * x + C[1] * y + C[4] * z, C[5] * x + C[4] * y + C[2] * z).normalize(), .06).normalize(); body.quaternion.setFromUnitVectors(axis, new THREE.Vector3(1, 0, 0)); }
+function show() { place(); if (S) lookAlong(); else { body.position.set(0, 0, 0); lie(); } if (spin) yaw += .003; pivot.rotation.set(tilt, yaw, 0, 'XYZ'); const w = innerWidth, h = innerHeight, left = w > 760 ? 300 : 0; if (C.sw !== w || C.sh !== h) { C.sw = w; C.sh = h; R.setSize(w, h); } cam.aspect = w / h; cam.setViewOffset(w, h, -left / 2, 0, w, h); cam.position.z = (size + .6) * 3.9 * zoom * Math.max(1, h / (w - left)); cam.updateProjectionMatrix(); R.render(scene, cam); }
+function frame() { requestAnimationFrame(frame); if (!B || hold) return; if (S) { const now = performance.now(); let k = 0; S.owed = Math.min(3, (S.owed || 0) + (now - (S.was || now)) / 1000 / SoftBody.DT); S.was = now; while (S.owed >= 1 && k++ < 3) { S.step(); S.owed--; if (performance.now() - now > 14) { S.owed = 0; break; } } show(); return; } const a = performance.now(); let k = 0; if (t < 1200 || n < goal) do { run(1); } while (++k < 4 && performance.now() - a < 11); show(); }
+pick(0); requestAnimationFrame(frame);
+</script></body></html>
