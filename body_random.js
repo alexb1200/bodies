@@ -2,8 +2,8 @@
 // Of several bodies the one is taken that is least like those already shown, going by the skin alone, before it is laid in space.
 (function (root) {
 'use strict';
-const node = typeof module !== 'undefined' && module.exports, One = node ? require('./one.js') : root.One, Body = node ? require('./body.js') : root.Body;
-const SLIM = 1.7; // longer than this for its skin is a thread. with hardly a limb and no hole it is an egg. both are dull
+const node = typeof module !== 'undefined' && module.exports, One = node ? require('./one.js') : root.One, Body = node ? require('./body.js') : root.Body, Short = node ? require('./body_short.js') : root.Short;
+const STICK = 1.45, SLIM = 1.7; // longer than this for its skin is a thread. with hardly a limb and no hole it is an egg. both are dull
 const BUMPS = .035; // corners with more than four sides, out of all corners. below this the skin is nearly smooth
 function rng(seed) { let s = seed >>> 0 || 1; const r = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; for (let i = 0; i < 8; i++) r(); return r; }
 function rules(seed) {
@@ -128,7 +128,7 @@ function look(S, was) {
 }
 function grow(text, most) { const P = Body.compile(text).make(One); let S = One.begin(P), g = 0, was = 1, now = S.objs.filter(Body.SQ).length; for (; g < 14; g++) { const N = One.step(S, P), k = N.objs.filter(Body.SQ).length; if (k > most || k <= now) break; was = now; now = k; S = N; } return { S, g, was, now }; }
 const apart = (a, b) => Math.hypot(...a.map((x, i) => x - b[i])), CANNOT = /not covered|cannot go|not one letter|too big|too many|pick a side/;
-function candidate(seed, kind, most = 2400) { let t; try { const any = ['organism', 'organism', 'organism', 'bodies', 'series', 'sentence', 'sentence', 'creature', 'plant', 'coral', 'star', 'coils']; let k0 = kind || (seed % 3 ? 'bodies' : 'rules'); if (k0 === 'any') k0 = any[seed % any.length]; t = k0 === 'bodies' ? bodies(seed) : k0 === 'rules' ? rules(seed) : KINDS[k0](seed); const b = grow(t, most); if (b.g < 2 || b.now < 220) return null; const k = look(b.S, b.was); return k.whole && (KINDS[k0] ? k.v[3] > 9 * BUMPS : !k.thread) && k.edge < .14 ? { text: t, steps: b.g, v: k.v, N: k.N } : null; } catch (e) { if (CANNOT.test(e.message)) return null; e.message += '\n' + t; throw e; } }
+function candidate(seed, kind, most = 2400) { let t; try { const any = ['short', 'short', 'short', 'organism', 'organism', 'organism', 'bodies', 'series', 'sentence', 'sentence', 'creature', 'plant', 'coral', 'star', 'coils']; let k0 = kind || (seed % 3 ? 'bodies' : 'rules'); if (k0 === 'any') k0 = any[seed % any.length]; t = k0 === 'short' ? Short.random(rng(seed)) : k0 === 'bodies' ? bodies(seed) : k0 === 'rules' ? rules(seed) : KINDS[k0](seed); const b = grow(t, most); if (b.g < 2 || b.now < 220) return null; const k = look(b.S, b.was); return k.whole && (k0 === 'short' ? Math.exp(k.v[0] / 2.2) - .2 < STICK : KINDS[k0] ? k.v[3] > 9 * BUMPS : !k.thread) && k.edge < .14 ? { text: t, steps: b.g, v: k.v, N: k.N } : null; } catch (e) { if (CANNOT.test(e.message)) return null; e.message += '\n' + t; throw e; } }
 function pick(seed, shown, kind, tries = 14, ms = 900, most) { const t0 = Date.now(); let best = null, far = -1, k = 0; for (let i = 0; i < 400 && k < tries; i++) { if (best && Date.now() - t0 > ms) break; const c = candidate(seed + i * 7919, kind, most); if (!c) continue; k++; const d = shown.length ? Math.min(...shown.map(v => apart(v, c.v))) : 1; if (d > far) { far = d; best = c; } } return best; }
 const api = { KINDS, rules, bodies, syms, candidate, pick, look, grow, apart }; if (node) module.exports = api; else root.Wild = api;
 })(typeof window !== 'undefined' ? window : globalThis);

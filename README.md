@@ -115,6 +115,28 @@ H*A && Q*A -> I I*@        glued by name, wherever they are
 
 The first six in the list, lobster to fish, and the random kind "organisms" use these. Of 23 random ones grown in full, 17 did not cut through themselves. The page leaves the others out.
 
+## Short rules
+
+A text without a `*` is read like an ordinary L-system, with a tube for F.
+
+```
+F -> [+F^^<][-F^^<]X      a branch on each side, then wait one step as X
+X -> F
+```
+
+![one or two lines each](docs/short.png)
+
+```
+[ ]        opens a port on the side, grows what is inside, and goes on where it was
++ -        one step round the rim. there are four sides
+^ _ < >    lean and size, for what is inside [ ]. sizes also on the trunk
+A | B      a tape of right sides. a piece becomes the one it stands on
+.          what comes after stands one further on the tape
+& -> @     tips that touch grow together
+```
+
+`F -> F[+F]F[-F]F` is the plant from the books, with a skin. The number of pieces is checked against rewriting the text as a string. `random` with `short rules` draws new ones.
+
 ## A sea and a shore
 
 `eco.html` is a block of sea and land where the bodies live. The rules are the genome.
@@ -170,6 +192,7 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | --- | --- |
 | `one.js` | one step: replace every object by its rule, merge what is the same on the same ports |
 | `body.js` | turns lines, products and named bodies into plain rules for that step |
+| `body_short.js` | short rules, spelled out as long ones |
 | `eco.js` | the ecosystem, without drawing |
 | `eco_life.js` | grows and measures a body, changes rules |
 | `eco_founders.js`, `eco_stock.js` | the first inhabitants as rules, and grown (`checks/eco_bake.js`) |

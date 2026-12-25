@@ -90,3 +90,19 @@ Body.PRESETS.push(
 ["head and tail","H widens the line near one end only","H N T*@(A*B)\nH -> H H\nN -> N K N\nT -> T u\nA -> c A c'\nB -> e B e'\nK -> k\nK*A -> L*@\nL -> L j L\nj*c -> s*@",4],
 ["frond","the plant rule. K is where the bracket was","P*@(A*B)\nP -> P K P\nK -> k\nK*A -> P*@",5],
 ["tips keep growing","K stays K, so the end of a limb is pushed out again every step","S*@(A*B)\nS -> S K\nK*A -> S*@",6]);
+// short rules, written like an ordinary L-system. body_short.js spells them out
+Body.PRESETS.splice(6, 0,
+["elkhorn","two lines. F puts out a branch on each side and waits one step as X. the wait keeps the body thick, since the branches keep up with the trunk","F -> [+F^^<][-F^^<]X\nX -> F",5],
+["tentacles","four branches round, each bent, and one more on every stalk","F -> [F<F^^][+F<F^^][++F<F^^][-F<F^^]X\nX -> F[+F<]",3],
+["finger coral","two unequal branches, one of them larger than what it stands on","F -> [F^>][++F^<]X\nX -> F",6],
+["sea fan","the elkhorn, waiting two steps","F -> [+F^^<][-F^^<]X\nX -> Y\nY -> F",5],
+["thicket","four branches at every place","F -> [F^<][+F^<][++F^<][-F^<]X\nX -> F",4],
+["cactus","one branch and a turn, so they go up in a spiral","F -> [+F^<]+X\nX -> F",10],
+["claw","one-sided, with long bent branches","F -> [+F^^^F^^^<]X\nX -> F",5],
+["whips","long tapering branches","F -> F<[+F^^^<F^^^<F^^^<]X\nX -> F>",4],
+["root","branches that get thick towards the end","F -> X[++F^^<<F^^>>]X<\nX -> F",6],
+["tape of four","four right sides read one after the other as it grows: a tuft, a bare thick stretch, a tuft on the other side, a bare thin one. a . means what comes after stands one further on the tape","F -> [+F^^<F^^<<].X | .X>> | [-F^^<F^^<<].X<< | .X\nX -> F",6],
+["mitten","two right sides. one puts out a thumb and turns, the other three fingers","F -> [++F^<]+.X | [F_<<][+F_<<][-F_<<]X\nX -> F",7],
+["steps","three right sides: back, both flanks, belly, and again","F -> [F^<<].X | [+F^<][-F^<].X | [++F^^<<].X\nX -> F",8],
+["reef","the branches read the other right side than what they stand on","F -> [+.F^^<][-.F^^<]X | [F^^<<]X | X\nX -> F",8],
+["old weed","the plant from the books, with a skin","F -> F[+F]F[-F]F",3]);
