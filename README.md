@@ -115,6 +115,14 @@ H*A && Q*A -> I I*@        glued by name, wherever they are
 
 The first six in the list, lobster to fish, and the random kind "organisms" use these. Of 23 random ones grown in full, 17 did not cut through themselves. The page leaves the others out.
 
+## A sea and a shore
+
+`eco.html` is a block of sea and land where the bodies live. The rules are the genome.
+
+An animal is born as step 0 and pays for every further step with food, square for square. A grazed plant loses a step. Black squares see, ivory squares bite and protect, red squares give wind for a chase, limbs make it fast. Animals keep to their kind, flee, graze and hunt. Young inherit the rules, now and then with one change, and their habits with small ones. Nothing scores them.
+
+The number of squares in the world never changes. When a kind is nearly gone one may wander in from outside. Without that (`arrivals off`) the hunters tend to die out. `add a stranger` drops in a random body.
+
 ## Warnings
 
 The page says so when the rules do one of two things that are easy to write by accident.
@@ -156,6 +164,10 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | --- | --- |
 | `one.js` | one step: replace every object by its rule, merge what is the same on the same ports |
 | `body.js` | turns lines, products and named bodies into plain rules for that step |
+| `eco.js` | the ecosystem, without drawing |
+| `eco_life.js` | grows and measures a body, changes rules |
+| `eco_founders.js`, `eco_stock.js` | the first inhabitants as rules, and grown (`checks/eco_bake.js`) |
+| `eco_grow.js` | grows changed bodies beside the page |
 | `body_warn.js` | the two warnings |
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
 | `body_presets.js` | 89 bodies |
@@ -171,6 +183,7 @@ They need Node and nothing else.
 
 ```
 node checks/one_cases.js
+node checks/eco_cases.js
 node checks/body_cases.js 0/8     # up to 7/8, the parts can run at the same time
 node checks/soft_cases.js 1/3     # up to 3/3
 ```
