@@ -1,5 +1,5 @@
-// body_learn.js. Runs beside the page: lets one soft body try one gait and says how well it did.
+// body_learn.js. Runs beside the page: a few windows of the world forward and backward, and the slope of what is wanted for every weight of the network.
 'use strict';
 importScripts(...['one.js', 'body.js', 'body_grow.js', 'body_soft.js'].map(f => f + self.location.search)); // the same version as the page
-let D = null;
-onmessage = ({ data }) => { if (data.D) D = data.D; if (data.gait) postMessage({ id: data.id, gait: data.gait, y: SoftBody.score(D, data.gait, data.goal) }); };
+let lines = null, want = '';
+onmessage = ({ data }) => { if (data.D) { lines = new SoftBody.Lines(data.D, data.count); want = data.want; return; } const G = new Float32Array(data.T.length), o = lines.run(data.T, want, G); postMessage({ G, o }, [G.buffer]); };

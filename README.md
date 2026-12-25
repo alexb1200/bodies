@@ -62,15 +62,20 @@ A star has arms, an arm has small stars, and they have arms. The page's own help
 
 ## Soft bodies
 
-`soft body` turns the grown skin into masses and springs, filled, on a floor. Pull it with the mouse.
+`soft body` fills the skin with cubes. Every corner is a mass, every edge and face diagonal is a spring, and every one of those springs is a muscle, about 1,800 of them. The skin hangs in the cubes, so a body of 7,000 squares costs the physics no more than one of 900. Drag the body or the ball with the mouse.
 
-`learn` makes it move. The rules already say where the muscles are: every named body is one muscle group, and all its limbs do the same thing, shifted by where they sit along the trunk and on which side. The squid has the groups trunk, arm, fin and eye. With 4 numbers for each and 3 for the beat, its gait is 19 numbers. A search (the cross-entropy method) looks for the ones that make it go far, jump or turn round. In the check, the squid drifts 0.01 of its length in 4.5 seconds with no muscles, and goes 0.55 after 60 tries.
+`learn` trains a small network in the page. It sees which way and how far the ball and the goal are from 32 places on the body, and it sets every muscle 83 times a second. The physics is run forward for 1.5 seconds and then backward, which gives the exact slope of what is wanted for every weight. It can learn to chase the ball, put it in the goal, turn round or jump.
+
+The water bear knows nothing at the start. After one minute on six cores it reaches 20 of 20 balls placed anywhere, and in 30 seconds it catches 23 one after the other.
+
+The method is from "Analytic policy gradients for contact-rich loco-manipulation in soft robots" (under review, ICLR 2027). What differs: the ball does not spin, the springs damp themselves, springs across two cubes keep knobs from turning inside out, 24 windows go into a step instead of 256, and the slope of each window is capped.
 
 ## What is off
 
 - Some bodies cut through themselves for a moment while they grow, and come apart again after.
-- A soft body is limp. Thin limbs sag. On my machine a frame takes 4.5 ms at 936 squares and 15 ms at 6,546, so the largest ones fall behind real time.
-- The gait is found again for every body. Nothing learned goes back into the rules.
+- A soft body does not feel itself, so its limbs can pass through each other.
+- Goals are weak. The water bear scored in 6 of 20 after five minutes that began from a network that could already chase. The paper gets 84% on a GPU with about twice as many windows.
+- A network belongs to one body. It is lost when the body is grown again.
 
 ## Files
 
@@ -81,7 +86,7 @@ A star has arms, an arm has small stars, and they have arms. The page's own help
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
 | `body_presets.js` | 63 bodies |
 | `body_random.js`, `body_stock.js` | random rules by kind, and the worker that grows them |
-| `body_soft.js`, `body_learn.js` | the soft body, its muscles, and the worker that tries gaits |
+| `body_soft.js`, `body_learn.js` | the soft body, its physics forward and backward, the network, and the worker that learns |
 
 ## Checks
 
