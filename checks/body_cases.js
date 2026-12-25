@@ -79,6 +79,18 @@ if (!process.argv[3]) { const Grow = require('../body_grow.js'), go = t => { con
   check('laid over a body', same(run('skin[leg]\nskin[X] = X\n?*? -> dot' + leg + dot, 5, S => S)[5], run('leg\n' + leg.trim().replace('\ntoe', '\n?*? -> dot\ntoe') + dot, 5, S => S)[5]), true);
   check('left alone: two eyes of 5 stay, four sides of 5 dots', q('bb\nbb = M*@(A*B)\nM*A -> eye\n?*? -> dot\neye = L*@(A*B)\n?*? -> ?*?', 4), [6, 30, 30, 30, 30]);
   const C = Body.compile('M N*@(A*B)\nM ! 2\nN*A -> dot\ndot = L*@(A*B)\n! 5'), P = C.make(O); let S = O.begin(P); S = O.step(S, P); const n = {}; S.objs.filter(Body.SQ).forEach(o => { const k = C.ink(o.name.replace('~', '')); n[k] = (n[k] || 0) + 1; }); check('colours: 4 squares of M, two dots of 5, the rest none', n, { 2: 4, 5: 10, null: 4 }); }
+// warnings: which bodies have no mirror left, and which have stopped
+{ const W = require('../body_warn.js'), of = (t, n = 3) => { const w = W.warnings(t, n); return [w.some(x => x.kind === 'lopsided'), w.some(x => x.kind === 'stopped')]; }, rim = '*@(A B A*D E)', leg = '\nleg = L K*@(A*B)', one = "\nK*A' -> toe\ntoe = L*@(A*B)", G = '\nG -> M G N';
+  check('a leg on each side: a mirror is left', of('M N' + rim + '\nM*E -> leg' + leg)[0], false);
+  check('a one sided toe on both legs: the right leg is the left one turned, not mirrored', of('M N' + rim + '\nM*E -> leg' + leg + one)[0], true);
+  check('and with the second leg mirrored', of('M N' + rim + "\nM*E -> leg\nM*E' -> leg'" + leg + one)[0], false);
+  check('on one flank only', of('M N*@(A B A*D E D)' + "\nM*D' -> leg\nM*B' -> leg" + leg)[0], true);
+  check('on the back only is no fault', of('M N*@(A B A*D E D)' + "\nM*B' -> leg" + leg)[0], false);
+  check('a jaw that leans sideways, twice the same way', of('M N' + rim + '\nA*E -> jaw\njaw = L^*@(A*B)')[0], true);
+  check('leaning up it is the same on both sides', of('M N' + rim + '\nE*A -> jaw\njaw = L^*@(A*B)')[0], false);
+  check('the warning names the rule', W.warnings('M N' + rim + '\nM*E -> leg' + leg + one, 3)[0].text.includes("K*A' -> toe in leg"), true);
+  check('nothing grows, and something does', [of('M N' + rim)[1], of('G' + rim + '\nG -> G M G')[1]], [true, false]);
+  for (const n of ['lobster', 'centipede', 'lizard', 'sea slug', 'beetle', 'fish']) { const p = Body.PRESETS.find(x => x[0] === n); check(n + ': no warning', W.warnings(p[2], p[3]).map(w => w.text), []); } }
 // joining: laid in space, since only there it is known which squares touch. each join is one handle
 if (!process.argv[3]) { const Grow = require('../body_grow.js'); for (const w of ['@', 'P*@']) { const B = new Grow.Skin(`(P K P K P K)*(A B A B)\nP -> P K P\nK -> k\nK*A -> P P*@\nK*B -> P P*@\nk*A & k*A -> ${w}\nk*B & k*B -> ${w}`); let ok = true; for (let g = 0; g <= 3; g++) { for (let i = 0; i < 260; i++) { B.relax(); if (i % 20 === 0) { const f = Body.faults(B.S); ok = ok && !f.wrong && !f.left && !f.edge && !B.S.objs.some(o => o.name[0] === '&') && Body.euler(B.S) === -2 * B.joined; } } if (g < 3) B.step(); } check(`tips that touch -> ${w}: ${B.joined} joins, from a ring the total is always 0 less 2 for each, nothing open, crossings`, [ok, B.joined > 0, B.crossings()], [true, true, 0]); } }
 console.log(fails ? fails + ' differ' : 'all as expected');

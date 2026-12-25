@@ -113,7 +113,18 @@ H*A && Q*A -> I I*@        glued by name, wherever they are
 ! 5                  a colour from 0 to 7 for the body this stands under. K ! 2 is for one letter
 ```
 
-The first six in the list, lobster to fish, and the random kind "organisms" use these. Of 24 random ones grown in full, 20 did not cut through themselves. The page leaves the others out.
+The first six in the list, lobster to fish, and the random kind "organisms" use these. Of 23 random ones grown in full, 17 did not cut through themselves. The page leaves the others out.
+
+## Warnings
+
+The page says so when the rules do one of two things that are easy to write by accident.
+
+```
+M*E -> leg           both flanks, the second leg is the first turned round
+M*E' -> leg'         the mirror image for the other flank
+```
+
+`lopsided`: the start had a mirror and the rules left none. It names the rule that broke it. `mostly stopped`: the last step added less than a tenth, and it names the letters that still grow. A coil is lopsided on purpose, so neither stops anything. `node body_warn.js lizard` prints them for one body in the list.
 
 ## Random
 
@@ -145,6 +156,7 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | --- | --- |
 | `one.js` | one step: replace every object by its rule, merge what is the same on the same ports |
 | `body.js` | turns lines, products and named bodies into plain rules for that step |
+| `body_warn.js` | the two warnings |
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
 | `body_presets.js` | 89 bodies |
 | `body_random.js`, `body_stock.js` | random rules by kind, and the worker that grows them |
