@@ -67,9 +67,22 @@ V -> k U
 
 The limb is 1, 2, 4, 7, 12 letters long. `k` has settled and carries the hairs and cups. A trunk does it with `G -> M G N`, which lays segments in its middle. The creatures at the top of the list and most random ones grow this way.
 
+## Operations
+
+```
+twice[F, Y] = F[F[Y]]          what is given can be an operation
+hairy[X] = X                   the rules under it are laid over those of X
+k*A -> hair
+G[F] -> M[F] G[F^<]            a letter carries a body and hands on a changed one,
+M[F]*B -> F                    so every limb leans more than the one before
+```
+
+`twice[twice, twice, fern, L]` is sixteen deep. "string of animals", "basket star", "taking turns" and the random kind "operations" are made this way.
+
 ## Random
 
-`random` writes a new set of rules. `kind` picks the part of the space to draw from: creature, plant, coral, star, coils, bodies in bodies, or flat rules. The other menu says how much detail. Each one is grown in full in a worker first, and only bodies whose skin does not pass through itself are shown.
+
+`random` writes a new set of rules. `kind` picks the part of the space to draw from: creature, plant, coral, star, coils, operations, bodies in bodies, or flat rules. The other menu says how much detail. Each one is grown in full in a worker first, and only bodies whose skin does not pass through itself are shown.
 
 ## Soft bodies
 
@@ -79,7 +92,7 @@ The limb is 1, 2, 4, 7, 12 letters long. `k` has settled and carries the hairs a
 
 It runs 128 worlds at once on the graphics card with WebGPU, for 200 steps. That takes some minutes. Without WebGPU it learns on the processor with 24 worlds, which is enough to chase but much slower.
 
-The water bear, two runs from nothing, each tested on 50 new places for 30 seconds: 50 of 50 goals in both. It touches the ball after 2.9 and 2.7 seconds and scores after 9.8 and 9.0. The first run was tested before a goal had to be a crossing of the line inside the goal, the second after. Other bodies and two together have not been tested this way yet.
+The water bear, two runs from nothing, each tested on 50 new places for 30 seconds: 50 of 50 goals in both. It touches the ball after 2.9 and 2.7 seconds and scores after 9.8 and 9.0. The first run was tested before a goal had to be a crossing of the line inside the goal, the second after. The warty kraken scored 30 of 50. Two together, trained for 200 steps, scored 4 of 50, so that does not work yet. The water bear and the warty kraken come with their networks in `nets/`: press `soft body` and they play. A network fits one body only.
 
 The method is from "Analytic policy gradients for contact-rich loco-manipulation in soft robots" (under review, ICLR 2027), with its sizes, costs and training scheme. Its quadruped scores 97% with 128 worlds and 200 steps. What differs: the bodies are grown, the springs damp themselves, springs across two cubes help knobs that were pushed in to come out again, and the stiffness and damping are my own choice, because the paper does not give them.
 
@@ -97,10 +110,11 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | `one.js` | one step: replace every object by its rule, merge what is the same on the same ports |
 | `body.js` | turns lines, products and named bodies into plain rules for that step |
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
-| `body_presets.js` | 66 bodies |
+| `body_presets.js` | 75 bodies |
 | `body_random.js`, `body_stock.js` | random rules by kind, and the worker that grows them |
 | `body_soft.js` | the soft body, its physics forward and backward, and the network, in plain numbers |
 | `body_gpu.js` | the same on the graphics card, many worlds at once |
+| `nets/` | what two of the bodies have learned |
 | `body_learn.js` | the worker that learns when there is no graphics card |
 
 ## Checks
