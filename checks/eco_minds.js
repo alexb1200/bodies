@@ -1,0 +1,5 @@
+// eco_brains.json as a file the page can load. Usage: node checks/eco_minds.js   writes eco_minds.js
+// only the kinds whose brain did better than a blank one in new worlds, flat and round (checks/eco_contest.js, 96 worlds): shark 81, fish 62, lizard 59. the other five were at chance and start blank
+const GOOD = ['shark', 'fish', 'lizard'];
+const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, '..', f), { worlds, brains } = JSON.parse(fs.readFileSync(at('eco_brains.json')));
+fs.writeFileSync(at('eco_minds.js'), `// eco_minds.js. The brains the first animals start with, evolved by checks/eco_brains.js in ${worlds} worlds of 100 seconds. Weights, kind by kind. Written by checks/eco_minds.js.\n(function (root) { const Minds = {\n${Object.entries(brains).filter(([k]) => GOOD.includes(k)).map(([k, v]) => `  '${k}': [${v.map(x => +x.toFixed(3)).join()}]`).join(',\n')} };\nif (typeof module !== 'undefined' && module.exports) module.exports = Minds; else root.Minds = Minds; })(typeof window !== 'undefined' ? window : globalThis);\n`);

@@ -119,7 +119,11 @@ The first six in the list, lobster to fish, and the random kind "organisms" use 
 
 `eco.html` is a block of sea and land where the bodies live. The rules are the genome.
 
-An animal is born as step 0 and pays for every further step with food, square for square. A grazed plant loses a step. Black squares see, ivory squares bite and protect, red squares give wind for a chase, limbs make it fast. Animals keep to their kind, flee, graze and hunt. Young inherit the rules, now and then with one change, and their habits with small ones. Nothing scores them. Each also inherits a small brain that makes its drives weaker or stronger. In 25 minutes that has not yet been an advantage.
+An animal is born as step 0 and pays for every further step with food, square for square. A grazed plant loses a step. Black squares see, ivory squares bite and protect, red squares give wind for a chase, limbs make it fast. Animals keep to their kind, flee, graze and hunt. Young inherit the rules, now and then with one change, and their habits with small ones. Nothing scores them. Each also inherits a small brain that makes its drives weaker or stronger.
+
+`eco.html?world=round` is the same world on a small ball, with no edges.
+
+Sharks, fish and lizards start with an evolved brain, from 528 short worlds run without drawing. Against blank ones, in 96 new worlds, half of them round, sharks did better in 81, fish in 62 and lizards in 59. The gain is small, up to a tenth more squares held. The other five kinds were at chance and start blank.
 
 Click an animal to see what it is after, what pulls it, and what its brain adds. The signs over the world can be turned off.
 
@@ -169,6 +173,7 @@ The method is from "Analytic policy gradients for contact-rich loco-manipulation
 | `eco.js` | the ecosystem, without drawing |
 | `eco_life.js` | grows and measures a body, changes rules |
 | `eco_founders.js`, `eco_stock.js` | the first inhabitants as rules, and grown (`checks/eco_bake.js`) |
+| `eco_minds.js` | the evolved brains (`checks/eco_brains.js` evolves, `checks/eco_contest.js` tests, `checks/eco_minds.js` writes the file) |
 | `eco_grow.js` | grows changed bodies beside the page |
 | `body_warn.js` | the two warnings |
 | `body_grow.js` | lays the skin out in space: springs, pressure, contact, undoing cuts |
@@ -186,6 +191,7 @@ They need Node and nothing else.
 ```
 node checks/one_cases.js
 node checks/eco_cases.js
+node checks/eco_cases.js round
 node checks/eco_motion.js        # clipping, sliding feet, sudden turns
 node checks/body_cases.js 0/8     # up to 7/8, the parts can run at the same time
 node checks/soft_cases.js 1/3     # up to 3/3
