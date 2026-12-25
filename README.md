@@ -119,7 +119,9 @@ The first six in the list, lobster to fish, and the random kind "organisms" use 
 
 `eco.html` is a block of sea and land where the bodies live. The rules are the genome.
 
-An animal is born as step 0 and pays for every further step with food, square for square. A grazed plant loses a step. Black squares see, ivory squares bite and protect, red squares give wind for a chase, limbs make it fast. Animals keep to their kind, flee, graze and hunt. Young inherit the rules, now and then with one change, and their habits with small ones. Nothing scores them.
+An animal is born as step 0 and pays for every further step with food, square for square. A grazed plant loses a step. Black squares see, ivory squares bite and protect, red squares give wind for a chase, limbs make it fast. Animals keep to their kind, flee, graze and hunt. Young inherit the rules, now and then with one change, and their habits with small ones. Nothing scores them. Each also inherits a small brain that makes its drives weaker or stronger. In 25 minutes that has not yet been an advantage.
+
+Click an animal to see what it is after, what pulls it, and what its brain adds. The signs over the world can be turned off.
 
 The number of squares in the world never changes. When a kind is nearly gone one may wander in from outside. Without that (`arrivals off`) the hunters tend to die out. `add a stranger` drops in a random body.
 
@@ -184,6 +186,7 @@ They need Node and nothing else.
 ```
 node checks/one_cases.js
 node checks/eco_cases.js
+node checks/eco_motion.js        # clipping, sliding feet, sudden turns
 node checks/body_cases.js 0/8     # up to 7/8, the parts can run at the same time
 node checks/soft_cases.js 1/3     # up to 3/3
 ```
